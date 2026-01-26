@@ -14,13 +14,13 @@ class ClientForm(forms.ModelForm):
 class AlbaraForm(forms.ModelForm):
     class Meta:
         model = Albara
-        fields = ['client', 'data_entrega_prevista', 'observacions']
+        fields = ['client', 'empleat', 'magatzem','data_entrega_prevista', 'observacions']
 
 
 class LiniaAlbaraForm(forms.ModelForm):
     class Meta:
         model = LiniaAlbara
-        fields = ['nom_producte', 'quantitat', 'preu_unitari', 'notes']
+        fields = ['producte', 'quantitat', 'descompte_percentatge', 'notes']
 
 
 class ConsultaForm(forms.Form):
