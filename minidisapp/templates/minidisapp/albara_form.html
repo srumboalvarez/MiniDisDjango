@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ titol }}</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+
+</head>
+<body>
+    <h1>{{ titol }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Crear albarà</button>
+        <a href="{% url 'albarans_list' %}">Cancel·lar</a>
+    </form>
+</body>
+</html>

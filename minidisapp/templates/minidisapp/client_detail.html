@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detall client {{ client.codi_client }}</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    <h1>{{ client.nom_comercial }} ({{ client.codi_client }})</h1>
+
+    <ul>
+        <li>CIF: {{ client.cif }}</li>
+        <li>Persona contacte: {{ client.persona_contacte }}</li>
+        <li>Telèfon: {{ client.telefon }}</li>
+        <li>Email: {{ client.email }}</li>
+        <li>Adreça entrega: {{ client.adreca_entrega }}</li>
+        <li>Població: {{ client.poblacio }} ({{ client.codi_postal }})</li>
+        <li>Actiu: {{ client.actiu }}</li>
+    </ul>
+
+    <h2>Albarans</h2>
+    <table border="1">
+        <tr>
+            <th>Número</th>
+            <th>Data</th>
+            <th>Estat</th>
+            <th>Total</th>
+        </tr>
+        {% for albara in albarans %}
+        <tr>
+            <td><a href="{% url 'albara_detail' albara.pk %}">{{ albara.numero_albara }}</a></td>
+            <td>{{ albara.data_creacio }}</td>
+            <td>{{ albara.get_estat_display }}</td>
+            <td>{{ albara.total }} €</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Aquest client no té albarans.</td></tr>
+        {% endfor %}
+    </table>
+
+    <p>
+        <a href="{% url 'client_edit' client.pk %}">Editar client</a> |
+        <a href="{% url 'albara_create_for_client' client.pk %}">Nou albarà per aquest client</a> |
+        <a href="{% url 'clients_list' %}">Tornar</a>
+    </p>
+</body>
+</html>

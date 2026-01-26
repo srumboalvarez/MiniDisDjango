@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Albarà {{ albara.numero_albara }}</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    <h1>Albarà #{{ albara.numero_albara }}</h1>
+
+    <p>Client: {{ albara.client.nom_comercial }} ({{ albara.client.codi_client }})</p>
+    <p>Data creació: {{ albara.data_creacio }}</p>
+    <p>Data entrega prevista: {{ albara.data_entrega_prevista }}</p>
+    <p>Estat: {{ albara.get_estat_display }}</p>
+    <p>Observacions: {{ albara.observacions }}</p>
+
+    <h2>Línies de albarà</h2>
+    <table border="1">
+        <tr>
+            <th>Producte</th>
+            <th>Quantitat</th>
+            <th>Preu/u</th>
+            <th>Subtotal</th>
+            <th>Notes</th>
+        </tr>
+        {% for linia in linies %}
+        <tr>
+            <td>{{ linia.nom_producte }}</td>
+            <td>{{ linia.quantitat }}</td>
+            <td>{{ linia.preu_unitari }} €</td>
+            <td>{{ linia.subtotal }} €</td>
+            <td>{{ linia.notes }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hi ha línies.</td></tr>
+        {% endfor %}
+    </table>
+
+    <p><strong>Total:</strong> {{ albara.total }} €</p>
+
+    <p>
+        {% if es_editable %}
+            <a href="{% url 'linia_albara_add' albara.pk %}">+ Afegir línia</a>
+        {% endif %}
+        <a href="{% url 'albara_change_estat' albara.pk 'EN_PREPARACIO' %}">Canviar a En preparació</a>
+        <a href="{% url 'albara_change_estat' albara.pk 'ENVIAT' %}">Canviar a Enviat</a>
+        <a href="{% url 'albara_change_estat' albara.pk 'ENTREGAT' %}">Canviar a Entregat</a>
+        <a href="{% url 'albara_change_estat' albara.pk 'CANCELAT' %}">Canviar a Cancel·lat</a>
+    </p>
+
+    <p><a href="{% url 'albarans_list' %}">Tornar</a></p>
+</body>
+</html>

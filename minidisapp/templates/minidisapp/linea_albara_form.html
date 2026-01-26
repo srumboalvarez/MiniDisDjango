@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Afegir línia a {{ albara.numero_albara }}</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    <h1>Afegir línia a {{ albara.numero_albara }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Afegir</button>
+        <a href="{% url 'albara_detail' albara.pk %}">Cancel·lar</a>
+    </form>
+</body>
+</html>

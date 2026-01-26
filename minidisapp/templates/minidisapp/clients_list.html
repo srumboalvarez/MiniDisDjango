@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clients actius</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}"></head>
+<body>
+    <h1>CLIENTS ACTIUS</h1>
+
+    <table border="1">
+        <tr>
+            <th>Codi</th>
+            <th>Nom comercial</th>
+            <th>CIF</th>
+            <th>Població</th>
+            <th>Telèfon</th>
+        </tr>
+        {% for client in clients %}
+        <tr>
+            <td><a href="{% url 'client_detail' client.pk %}">{{ client.codi_client }}</a></td>
+            <td>{{ client.nom_comercial }}</td>
+            <td>{{ client.cif }}</td>
+            <td>{{ client.poblacio }}</td>
+            <td>{{ client.telefon }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hi ha clients.</td></tr>
+        {% endfor %}
+    </table>
+
+    <p>
+        <a href="{% url 'client_create' %}">+ Nou client</a>
+        <a href="{% url 'home' %}">Tornar</a>
+    </p>
+</body>
+</html>

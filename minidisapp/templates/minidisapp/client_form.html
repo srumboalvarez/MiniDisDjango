@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ titol }}</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}"></head>
+<body>
+    <h1>{{ titol }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Guardar canvis</button>
+        <a href="{% url 'clients_list' %}">Cancel·lar</a>
+    </form>
+</body>
+</html>

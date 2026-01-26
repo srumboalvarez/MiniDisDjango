@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resultat consulta</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    {% if no_trobat %}
+        <h1>Albarà no trobat</h1>
+        <p>No s'ha trobat l'albarà amb número {{ numero_albara }}.</p>
+    {% else %}
+        <h1>Albarà {{ albara.numero_albara }}</h1>
+        <p>Estat: {{ albara.get_estat_display }}</p>
+        <p>Data creació: {{ albara.data_creacio }}</p>
+        <p>Data entrega prevista: {{ albara.data_entrega_prevista }}</p>
+        <p>Total: {{ albara.total }} €</p>
+
+        {% if usuari_te_mateix_email %}
+            <h2>Client</h2>
+            <p>{{ albara.client.nom_comercial }} ({{ albara.client.codi_client }})</p>
+
+            <h2>Línies</h2>
+            <table border="1">
+                <tr>
+                    <th>Producte</th>
+                    <th>Quantitat</th>
+                    <th>Preu/u</th>
+                    <th>Subtotal</th>
+                </tr>
+                {% for linia in albara.linies.all %}
+                <tr>
+                    <td>{{ linia.nom_producte }}</td>
+                    <td>{{ linia.quantitat }}</td>
+                    <td>{{ linia.preu_unitari }} €</td>
+                    <td>{{ linia.subtotal }} €</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>Per motius de privacitat, no es mostren les dades del client ni el detall de línies.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Consulta albarà</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}"></head>
+<body>
+    <h1>Consulta albarà</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Consultar</button>
+    </form>
+</body>
+</html>

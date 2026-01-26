@@ -1,0 +1,20 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gestió d'Albarans</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    <h1>Gestió d'Albarans</h1>
+
+    <div class="home-grid">
+        {% for item in urls %}
+        <a href="{{ item.url }}" class="home-card">
+            <span class="home-card__title">{{ item.nom }}</span>
+            <span class="home-card__arrow">→</span>
+        </a>
+        {% endfor %}
+    </div>
+</body>
+</html>
