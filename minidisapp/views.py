@@ -1,6 +1,6 @@
 from datetime import timezone
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Client, Albara, LiniaAlbara
+from .models import Client, Albara, LiniaAlbara, Categoria
 from .forms import ClientForm, AlbaraForm, ConsultaForm, LiniaAlbaraForm
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -170,4 +170,9 @@ def consulta_resultat(request, numero_albara):
         'usuari_te_mateix_email': usuari_te_mateix_email,
         'no_trobat': False,
     })
+
+
+# === CATALEG === #
+def cataleg(request):
+    categories = Categoria.objects.filter(produc)
 
