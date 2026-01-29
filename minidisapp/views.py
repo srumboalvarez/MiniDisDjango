@@ -1,6 +1,6 @@
 from datetime import timezone
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Client, Albara, LiniaAlbara, Categoria
+from .models import Client, Albara, LiniaAlbara, Categoria, Producte
 from .forms import ClientForm, AlbaraForm, ConsultaForm, LiniaAlbaraForm
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -15,6 +15,7 @@ def home(request):
         {'nom': 'Llista d\'albarans', 'url': '/albarans/'},
         {'nom': 'Nou albarà', 'url': '/albarans/nova/'},
         {'nom': 'Consulta d\'albarà', 'url': '/consulta/'},
+        {'nom': 'Cataleg de Productes', 'url': '/cataleg'},
         {'nom': 'Admin', 'url': '/admin/'},
     ]
     return render(request, 'minidisapp/home.html', {'urls': urls})
@@ -121,7 +122,7 @@ def linia_albara_add(request, pk):
         if form.is_valid():
             linia = form.save(commit=False)
             linia.albara = albara
-            linia.save()  # aquí se recalcula subtotal y total por el override de save()
+            linia.save()
             return redirect('albara_detail', pk=pk)
     else:
         form = LiniaAlbaraForm()
@@ -174,5 +175,14 @@ def consulta_resultat(request, numero_albara):
 
 # === CATALEG === #
 def cataleg(request):
-    categories = Categoria.objects.filter(produc)
+    categories = Categoria.objects.prefetch_related('productes').order_by('nom')
+    categoria_id = request.GET.get('categoria')
+
+    if(categoria_id):
+        categories = categories.filter(id = categoria_id)
+        productes = Producte.objects.filter(categoria_id = categoria_id, actiu = True)
+    else:
+        productes = Producte.objects.filter(actiu = True)
+
+    return render(request, 'minidisapp/cataleg.html', {'categories': categories, 'productes': productes})
 

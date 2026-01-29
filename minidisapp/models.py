@@ -1,3 +1,4 @@
+from datetime import timedelta
 from django.db import models
 from decimal import Decimal
 from django.contrib.auth.models import User
@@ -110,6 +111,11 @@ class Albara(models.Model):
         self.total_iva = total_iva
         self.total = base + total_iva
         self.save(update_fields=['base_imposable', 'total_iva', 'total'])
+
+    def save(self, *args, **kwargs):
+        if not self.data_entrega_prevista:
+            self.data_entrega_prevista = (self.data_creacio.date() + timedelta(days=90))
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.numero_albara

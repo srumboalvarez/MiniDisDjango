@@ -23,4 +23,7 @@ urlpatterns = [
     # CONSULTA
     path('consulta/', views.consulta_form, name='consulta_form'),
     path('consulta/<str:numero_albara>/', views.consulta_resultat, name='consulta_resultat'),
+
+    # CATALEF
+    path('cataleg/', views.cataleg, name= "cataleg")
 ]

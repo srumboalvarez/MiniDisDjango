@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <title>Catàleg de Productes</title>
+    <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
+</head>
+<body>
+    <h1>Catàleg de Productes</h1>
+    
+    <!-- Filtro por categoría (dropdown) -->
+    <form method="GET" class="filters">
+        <select name="categoria" onchange="this.form.submit()">
+            <option value="">Totes les categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if request.GET.categoria == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.nom }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn--secondary">Filtrar</button>
+    </form>
+
+    <!-- Categorías y productos -->
+    {% for categoria in categories %}
+        <section class="category-section">
+            <h2>{{ categoria.nom }}</h2>
+            {% if categoria.descripcio %}
+                <p class="category-desc">{{ categoria.descripcio }}</p>
+            {% endif %}
+            
+            {% if categoria.requereixrefrigeracio %}
+                <div class="badge badge--warning">
+                    ❄️ Necessita refrigeració ({{ categoria.temperaturamaxima|default:"-" }}°C)
+                </div>
+            {% endif %}
+
+            <ul class="product-list">
+                {% for producte in categoria.productes.all %}
+                    {% if producte.actiu %}
+                        <li class="product-card">
+                            {% if producte.imatgeurl %}
+                                <img src="{{ producte.imatgeurl }}" alt="{{ producte.nom }}" class="product-image">
+                            {% endif %}
+                            
+                            <div class="product-info">
+                                <h3 class="product-name">{{ producte.nom }} ({{ producte.codi }})</h3>
+                                <p class="product-desc">{{ producte.descripcio|truncatewords:15 }}</p>
+                                
+                                <div class="product-meta">
+                                    <span class="price">{{ producte.preuunitari }}€</span>
+                                    <span class="unitat">{{ producte.get_unitatmesura_display }}</span>
+                                    <span class="iva">IVA {{ producte.iva|floatformat:0 }}%</span>
+                                    {% if producte.esperiple %}
+                                        <span class="badge badge--warning">⚠️ Esperívol</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </li>
+                    {% endif %}
+                {% empty %}
+                    <li class="empty-state">No hi ha productes actius en aquesta categoria</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% empty %}
+        <div class="empty-state">
+            No hi ha categories amb productes actius
+        </div>
+    {% endfor %}
+
+    <!-- Navegación -->
+    <div class="actions">
+        <a href="{% url 'home' %}" class="btn">🏠 Inici</a>
+        <a href="{% url 'clients_list' %}" class="btn btn--secondary">Clients</a>
+    </div>
+</body>
+</html>
