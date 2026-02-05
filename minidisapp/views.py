@@ -1,6 +1,6 @@
 from datetime import timezone
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Client, Albara, LiniaAlbara
+from .models import Client, Albara, LiniaAlbara, Categoria, Producte
 from .forms import ClientForm, AlbaraForm, ConsultaForm, LiniaAlbaraForm
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -15,6 +15,7 @@ def home(request):
         {'nom': 'Llista d\'albarans', 'url': '/albarans/'},
         {'nom': 'Nou albarà', 'url': '/albarans/nova/'},
         {'nom': 'Consulta d\'albarà', 'url': '/consulta/'},
+        {'nom': 'Cataleg de Productes', 'url': '/cataleg'},
         {'nom': 'Admin', 'url': '/admin/'},
     ]
     return render(request, 'minidisapp/home.html', {'urls': urls})
@@ -75,6 +76,7 @@ def _generar_numero_albara():
         ultim_num = 0
     return f"COM-{any_actual}-{ultim_num + 1:03d}"
 
+@login_required
 def albara_create(request):
     if request.method == 'POST':
         form = AlbaraForm(request.POST)
@@ -121,7 +123,7 @@ def linia_albara_add(request, pk):
         if form.is_valid():
             linia = form.save(commit=False)
             linia.albara = albara
-            linia.save()  # aquí se recalcula subtotal y total por el override de save()
+            linia.save()
             return redirect('albara_detail', pk=pk)
     else:
         form = LiniaAlbaraForm()
@@ -131,13 +133,56 @@ def linia_albara_add(request, pk):
         'albara': albara,
     })
 
+def linia_albara_edit(request, pk):
+    linia = get_object_or_404(LiniaAlbara, pk=pk)
+    albara = linia.albara
+
+    if albara.estat not in (Albara.Estat.PENDENT, Albara.Estat.EN_PREPARACIO):
+        return redirect('albara_detail', pk=albara.pk)
+
+    if request.method == 'POST':
+        form = LiniaAlbaraForm(request.POST, instance=linia)
+        if form.is_valid():
+            form.save()
+            return redirect('albara_detail', pk=albara.pk)
+    else:
+        form = LiniaAlbaraForm(instance=linia)
+    
+    # Reutilizamos el template de añadir pero cambiamos el titulo
+    # Nota: El user tenia "linia_albara_form.html" en el codigo anterior, aseguramos que coincida con el fichero real.
+    # Anteriormente vi que el fichero era "linea_albara_form.html", asi que usare ese si no se ha cambiado.
+    # Pero el user puso "linia_albara_form.html". Voy a asumir linea_albara_form.html que es lo que vi en ls.
+    return render(request, 'minidisapp/linea_albara_form.html', {
+        'form': form,
+        'albara': albara,
+        'titol': f'Editar línia : {linia.producte.nom}'
+    })
+
+
 def albara_change_estat(request, pk, nou_estat):
     albara = get_object_or_404(Albara, pk=pk)
+    
+    # Validació de transicions
+    transiciones_validas = {
+        Albara.Estat.PENDENT: [Albara.Estat.EN_PREPARACIO, Albara.Estat.CANCELAT],
+        Albara.Estat.EN_PREPARACIO: [Albara.Estat.PREPARAT, Albara.Estat.PENDENT, Albara.Estat.CANCELAT],
+        Albara.Estat.PREPARAT: [Albara.Estat.ENVIAT, Albara.Estat.CANCELAT],
+        Albara.Estat.ENVIAT: [Albara.Estat.ENTREGAT],
+        Albara.Estat.ENTREGAT: [],
+        Albara.Estat.CANCELAT: [],
+    }
+
     if nou_estat in Albara.Estat.values:
-        albara.estat = nou_estat
-        albara.save(update_fields=['estat'])
+        if nou_estat in transiciones_validas.get(albara.estat, []):
+            albara.estat = nou_estat
+            albara.save(update_fields=['estat'])
+        else:
+            # Si la transición no es válida, simplemente no hacemos nada (o podrías mostrar error)
+            pass
+            
     return redirect('albara_detail', pk=pk)
 
+@login_required
 def consulta_form(request):
     if request.method == 'POST':
         form = ConsultaForm(request.POST)
@@ -148,6 +193,7 @@ def consulta_form(request):
         form = ConsultaForm()
     return render(request, 'minidisapp/consulta_form.html', {'form': form})
 
+@login_required
 def consulta_resultat(request, numero_albara):
     try:
         albara = Albara.objects.select_related('client').prefetch_related('linies').get(
@@ -170,4 +216,18 @@ def consulta_resultat(request, numero_albara):
         'usuari_te_mateix_email': usuari_te_mateix_email,
         'no_trobat': False,
     })
+
+
+# === CATALEG === #
+def cataleg(request):
+    categories = Categoria.objects.prefetch_related('productes').order_by('nom')
+    categoria_id = request.GET.get('categoria')
+
+    if(categoria_id):
+        categories = categories.filter(id = categoria_id)
+        productes = Producte.objects.filter(categoria_id = categoria_id, actiu = True)
+    else:
+        productes = Producte.objects.filter(actiu = True)
+
+    return render(request, 'minidisapp/cataleg.html', {'categories': categories, 'productes': productes})
 

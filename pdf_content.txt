@@ -1,0 +1,181 @@
+Number of pages: 7
+
+--- Page 1 ---
+   
+ 0.  CONTROL  DE  CANVIS  ( Obligatori )   
+ Realitzat  per  Revisat  per   Aprovat  per  
+Nom  i  cognom  (últim  canvi)  
+   
+Càrrec  (últim  canvi)  
+   
+Data  (últim  canvi)   2025-09-01   
+ Llistat  de  les  modificacions  (S’inicia  i  acaba  a  la  mateixa  reunió  només  posar  la  revisió  0.0  per  saber  la  data  de  creació  del  document)  
+Revisió  núm  Data  Descripció  de  la  modificació  
+0.0   2025-09-… Creació  del  document  
+0.1    
+0.2    
+0.3    
+0.4    
+ ★  Tan  bon  punt  el  document  s'imprimeixi  o  es  descarregui  perd  la  seva  vigència.   
+ 
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  1  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 2 ---
+   
+Pràctica  Django:  Sistema  de  Gestió  de  
+Distribuïdora
+ En  aquest  projecte  implementareu  un  sistema  per  gestionar  una  distribuïdora  de  productes  
+alimentaris
+ 
+utilitzant
+ 
+Django
+ 
+amb
+ 
+el
+ 
+patró
+ 
+MVT
+ 
+(Model
+ 
+Vista
+ 
+Template).
+  
+MODEL  El  disseny  de  la  base  de  dades  consisteix  en:  Categoria  ●  nom :  nom  de  la  categoria  (ex:  Begudes,  Lactis,  Congelats)  ●  descripcio :  descripció  de  la  categoria  ●  requiereix_refrigeracio :  boolean  ●  temperatura_maxima :  temperatura  màxima  permesa  (null  si  no  requiereix)  Producte  ●  codi :  codi  únic  del  producte  (ex:  BEB001)  ●  nom :  nom  del  producte  ●  descripcio :  descripció  detallada  ●  categoria :  ForeignKey  a  Categoria  ●  preu_unitari :  preu  per  unitat  ●  unitat_mesura :  enum  (UNITAT,  CAIXA,  PALET,  KG,  LITRE)  ●  iva :  decimal  (0.04,  0.10,  0.21)  ●  es_periple :  boolean  (indica  si  caduca  aviat)  ●  imatge_url :  URL  de  la  imatge  del  producte  ●  actiu :  boolean  Magatzem  ●  nom :  nom  del  magatzem  (ex:  Magatzem  Central,  Magatzem  Nord)  ●  adreca :  adreça  completa  ●  capacitat_maxima :  capacitat  en  m³  ●  te_cambra_frio :  boolean  ●  responsable :  CharField  (nom  del  responsable)  StockMagatzem  ●  producte :  ForeignKey  a  Producte  ●  magatzem :  ForeignKey  a  Magatzem  ●  quantitat :  quantitat  disponible  ●  data_ultima_entrada :  data  de  l'última  reposició  ●  ubicacio :  CharField  (passadís/estanteria,  ex:  "A-12")  Nota :  Aquesta  taula  intermèdia  fa  explícita  la  relació  M2M  entre  Producte  i  
+Magatzem,
+ 
+afegint
+ 
+informació
+ 
+addicional.
+ Client  ●  codi_client :  codi  únic  (ex:  CLI001)  ●  nom_comercial :  nom  del  negoci  ●  cif :  CIF  de  l'empresa   
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  2  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 3 ---
+   
+●  persona_contacte :  nom  de  la  persona  de  contacte  ●  telefon :  telèfon  de  contacte  ●  email :  email  de  contacte  ●  adreca_entrega :  adreça  on  es  lliuren  els  productes  ●  poblacio :  població  ●  codi_postal :  codi  postal  ●  actiu :  boolean  Empleat  ●  user :  OneToOneField  a  User  (Django  auth)  ●  codi_empleat :  codi  únic  (ex:  EMP001)  ●  telefon :  telèfon  de  contacte  ●  data_alta :  data  d'incorporació  ●  magatzem_assignat :  ForeignKey  a  Magatzem  (null=True)  ●  carrec :  CharField  (ex:  Preparador,  Repartidor,  Administrador)  Albara  ●  numero_albara :  número  únic  d'albarà  (ex:  ALB-2024-001)  ●  client :  ForeignKey  a  Client  ●  empleat :  ForeignKey  a  Empleat  (qui  prepara  l'albarà)  ●  magatzem :  ForeignKey  a  Magatzem  (d'on  surt  la  mercaderia)  ●  data_creacio :  data  i  hora  automàtica  ●  data_entrega_prevista :  data  prevista  d'entrega  ●  estat :  enum  (PENDENT,  EN_PREPARACIO,  PREPARAT,  ENVIAT,  ENTREGAT,  CANCELAT)  ●  base_imposable :  decimal  (calculat)  ●  total_iva :  decimal  (calculat)  ●  total :  decimal  (calculat)  ●  observacions :  notes  especials  ●  signatura_client :  CharField  (nom  qui  signa,  null  quan  no  està  entregat)  LíneaAlbarà  ●  albara :  ForeignKey  a  Albarà  ●  producte :  ForeignKey  a  Producte  ●  quantitat :  número  d'unitats  ●  preu_unitari :  preu  en  el  moment  de  la  comanda  (copiat  del  producte)  ●  descompte_percentatge :  descompte  aplicat  (0-100)  ●  subtotal :  calculat  (quantitat  ×  preu_unitari  ×  (1  -  descompte/100))  ●  observacions :  notes  especials  (ex:  "substituir  si  no  hi  ha  stock")   
+ 
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  3  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 4 ---
+   
+ 
+VISTA  Les  vistes  necessàries  són:  Públiques  ●  /clients:  Llista  tots  els  Clients  ●  /clients/<id>:  Detall  del  client  ●  /clients/<id>/editar/:  Editar  client  ●  /cataleg :  Mostra  tots  els  productes  actius  agrupats  per  ●  /cataleg/<categoria> :  Filtra  productes  per  categoria  Requereixen  autenticació  ●  /consulta :  Formulari  per  consultar  un  albarà  (per  número)  ●  /consulta/<numero_albara> :  Resultat  de  Consulta  ●  /albarans/nova :  Crear  un  nou  albarà  ○  Formulari  amb  selecció  de  client  i  magatzem  ○  Botó  per  afegir  línies  de  producte  ●  /albarans/<id> :  Veure  detalls  complets  d'un  albarà  ○  Mostra  totes  les  línies  ○  Botó  per  canviar  estat  ○  Botó  per  afegir/editar  línies  (si  estat  =  PENDENT)  ●  /albara/<id>/estat :  Canviar  estat  d'un  albarà  ○  Dropdown  amb  els  estats  possibles  
+ 
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  4  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 5 ---
+   
+○  L'estat  actual  és  el  default  al  dropdown  ○  Validació  de  transicions  d'estat  (no  pots  passar  de  ENVIAT  a  PENDENT)  ●  /albara/<id>/afegir-linia :  Afegir  nova  línia  a  l'albarà  ○  Formulari  amb  selecció  de  producte,  quantitat,  descompte  ○  Verificació  de  stock  disponible  ●  /estadistiques :  Vendes  i  productes  més  populars  ○  Tots  els  albarans  entregats  (amb  totals)  ○  Productes  més  venuts  (ordenats  per  quantitat)  ○  Gràfic  de  vendes  per  categoria  ○  Rànquing  de  clients  per  volum  de  compra  Requereixen  autenticació  i  ser  empleat  (User  té  Empleat  Associat)  ●  /preparacio :  Vista  d'albarans  en  preparació  per  l'empleat  ○  Només  mostra  albarans  del  magatzem  assignat  a  l'empleat  ○  Filtrat  per  estat  (PENDENT,  EN_PREPARACIO)  ○  Botó  per  marcar  com  PREPARAT  ●  /preparacio/<id> :  (POST)  Marcar  albarà  com  preparat  ○  Verifica  stock  i  actualitza  ○  Només  permet  fer-ho  si  l’albarà  pertany  al  magatzem  de  l’empleat  ●  /stock :  Gestió  d'stock  per  magatzems  ○  Taula  amb  productes  i  stock  per  cada  magatzem  ○  Filtre  per  magatzem  i  categoria  ○  Indicador  visual  de  stock  baix  (<10  unitats)  ●  /stock/reposicio :  Formulari  per  afegir  stock  a  un  magatzem  Admin  ●  /admin/ :  Gestió  completa  del  sistema  (Django  admin  estàndard)   
+ 
+ 
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  5  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 6 ---
+   
+TEMPLATE  Els  templates  han  de  seguir  aquestes  normes:   Catàleg  de  Productes  Coca-Cola  2L  -  2.45 €  Beguda  refrescant  de  cola  IVA:  21%  |  Unitat:  Unitat  📦  Stock  disponible  🧊  Necessita  refrigeració  [Imatge]  
+ 
+Vista  de  Preparació  ALBARÀ  #ALB-2024-042  Client:  Supermercat  Bon  Preu  -  CLI015  Magatzem:  Magatzem  Central  Estat:  EN_PREPARACIÓ  |  Creat:  15/12/2024  10:30   Productes:    10x  Coca-Cola  2L  (Caixa)  -  Ubicació:  A-12     5x  Aigua  Font  Vella  1.5L  -  Ubicació:  A-08    20x  Llet  Pascual  Semidesnatada  -  Ubicació:  B-15  ⚠  Stock  baix  (18  disponibles)   Base  imposable:  145.50 €  IVA:  30.56 €  Total:  176.06 €   [Botó:  Marcar  com  Preparat]  
+Vista  de  Stock  
+Producte  Magatzem  Central  Magatzem  Nord  Última  entrada  
+Coca-Cola  2L  150  (A-12)  80  (C-05)  10/12/2024  
+Aigua  Font  Vella  ⚠  8  (A-08)  45  (C-01)  12/12/2024  
+Llet  Pascual  75  (B-15)  ⚠  5  (D-12)  13/12/2024  
+ 
+ 
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  6  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+
+--- Page 7 ---
+   
+Part  Avançada  1.  Control  d'Stock  Automàtic  (1.5p)  ●  Actualització  automàtica  de  StockMagatzem al  marcar  albarà  com  PREPARAT  ●  No  permet  marcar  com  PREPARAT  si  no  hi  ha  stock  suficient  (Exception  personalitzada)  ●  Alertes  a  la  vista  /preparacio quan  un  producte  de  l'albarà  té  stock  baix  (<10)  ○  Mostra  un  emoji  ⚠  i  el  text  "Stock  baix"  al  costat  del  producte  (o  text  en  
+vermell
+ 
+o
+ 
+whatever,
+ 
+tant
+ 
+me
+ 
+fa)
+ ●  Registre  d'històric  de  moviments  (taula  adicional  MovimentStock opcional)  ○  TODO  2.  Validacions  i  Càlculs  Avançats  (1p)  ●  Validació  de  transicions  d'estat:  ○  PENDENT  →  EN_PREPARACIO  →  PREPARAT  →  ENVIAT  →  ENTREGAT  ○  No  es  pot  retrocedir  d'estat  (llevat  de  CANCELAT)  ●  Càlcul  automàtic  de  totals  a  l'albarà:  ○  base_imposable =  suma  de  subtotals  de  totes  les  línies  ○  total_iva =  suma  de  (subtotal  ×  iva_producte)  per  cada  línia  ○  total =  base_imposable  +  total_iva  ●  Validació  de  stock  abans  d'afegir  línia  a  l'albarà  ○  Comprova  que  hi  ha  stock  al  magatzem  seleccionat  ○  Mostra  missatge  d'error  si  no  n'hi  ha  prou  3.  Integració  amb  Django  Auth  (inclòs)  ●  Sistema  d'autenticació  estàndard  de  Django  (login/logout/register)  ●  Les  vistes  que  requereixen  auth  només  són  accessibles  si  estàs  autenticat  ●  Els  Empleats  veuen  només  els  albarans  del  seu  magatzem  assignat   
+Avaluació  Model  i  admin :  (2p)  -  Es  valorarà  relacions  ben  fetes  (inclosa  1-1),  límits,  cascades,  etc.  Vistes  Catàleg :  (0.75p)  Vistes  Albarà :  (2.25p)  -  Creació,  gestió,  consulta  pública  Vistes  Preparació :  (1.5p)  Vista  Stock :  (0.5p)  Vista  Estadístiques :  (0.5p)  Part  avançada :  (2.5p)   
+Notes  Adicionals  ●  Utilitzeu  el  sistema  d'auth  de  Django  (django.contrib.auth)  ●  Podeu  utilitzar  django.contrib.messages per  mostrar  missatges  d'èxit/error  ●  Recomanable  utilitzar  Class-Based  Views  per  vistes  complexes  ●  Bootstrap  o  Tailwind  per  estils  (opcional  però  l’Eloi  m’ha  dit  que  ho  faci)  Temps  estimat :  3-4  setmanes     
+ 
+Accés  a  Dades  -  Pràctica  Albarans  Pàgina  7  de  7  
+ 
+ 
+ 
+ 
+Institut  Sabadell  
+Nom  del  departament,  mòdul,  curs,  etc   
+Accés  a  Dades  -  BA3  -  Pràctica  Albarans  
+
+------------------
+

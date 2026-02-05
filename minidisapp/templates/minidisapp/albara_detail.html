@@ -1,10 +1,12 @@
 {% load static %}
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Albarà {{ albara.numero_albara }}</title>
     <link rel="stylesheet" href="{% static 'minidisapp/main.css' %}">
 </head>
+
 <body>
     <h1>Albarà #{{ albara.numero_albara }}</h1>
 
@@ -22,17 +24,25 @@
             <th>Preu/u</th>
             <th>Subtotal</th>
             <th>Notes</th>
+            <th>Accions</th>
         </tr>
         {% for linia in linies %}
         <tr>
-            <td>{{ linia.nom_producte }}</td>
+            <td>{{ linia.producte.nom }}</td>
             <td>{{ linia.quantitat }}</td>
             <td>{{ linia.preu_unitari }} €</td>
             <td>{{ linia.subtotal }} €</td>
             <td>{{ linia.notes }}</td>
+            <td>
+                {% if es_editable %}
+                <a href="{% url 'linia_albara_edit' linia.pk %}">Editar</a>
+                {% endif %}
+            </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">No hi ha línies.</td></tr>
+        <tr>
+            <td colspan="6">No hi ha línies.</td>
+        </tr>
         {% endfor %}
     </table>
 
@@ -40,8 +50,9 @@
 
     <p>
         {% if es_editable %}
-            <a href="{% url 'linia_albara_add' albara.pk %}">+ Afegir línia</a>
+        <a href="{% url 'linia_albara_add' albara.pk %}">+ Afegir línia</a>
         {% endif %}
+        <a href="{% url 'albara_change_estat' albara.pk 'PENDENT' %}">Canviar a Pendent</a>
         <a href="{% url 'albara_change_estat' albara.pk 'EN_PREPARACIO' %}">Canviar a En preparació</a>
         <a href="{% url 'albara_change_estat' albara.pk 'ENVIAT' %}">Canviar a Enviat</a>
         <a href="{% url 'albara_change_estat' albara.pk 'ENTREGAT' %}">Canviar a Entregat</a>
@@ -50,4 +61,5 @@
 
     <p><a href="{% url 'albarans_list' %}">Tornar</a></p>
 </body>
+
 </html>
