@@ -19,6 +19,7 @@ urlpatterns = [
     path('albarans/<int:pk>/', views.albara_detail, name='albara_detail'),
     path('albarans/<int:pk>/afegir-linia/', views.linia_albara_add, name='linia_albara_add'),
     path('albarans/<int:pk>/estat/<str:nou_estat>/', views.albara_change_estat, name='albara_change_estat'),
+    path('albarans/linia/<int:pk>/editar/', views.linia_albara_edit, name='linia_albara_edit'),
 
     # CONSULTA
     path('consulta/', views.consulta_form, name='consulta_form'),

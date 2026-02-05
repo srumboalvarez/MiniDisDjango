@@ -53,7 +53,7 @@ class Empleat(models.Model):
     carrec = models.CharField(max_length=20)
 
     def __str__(self):
-        return f"{self.user.get_full_name} {self.codi_empleat}"
+        return f"{self.user.get_full_name()} {self.codi_empleat}"
     
     class Meta:
         verbose_name_plural = 'empleats'
@@ -114,7 +114,10 @@ class Albara(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.data_entrega_prevista:
-            self.data_entrega_prevista = (self.data_creacio.date() + timedelta(days=90))
+            # data_creacio is None on first save because auto_now_add applies on DB insert
+            from django.utils import timezone
+            base_date = self.data_creacio.date() if self.data_creacio else timezone.now().date()
+            self.data_entrega_prevista = (base_date + timedelta(days=90))
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -182,8 +185,11 @@ class LiniaAlbara(models.Model):
 
     def save(self, *args, **kwargs):
         self.preu_unitari = self.producte.preu_unitari
-        self.subtotal = (self.quantitat * self.preu_unitari * 1-self.descompte_percentatge / 100)
-        super.save(*args, **kwargs)
+        # Ensure calculation is done with Decimals
+        quantitat_dec = Decimal(self.quantitat)
+        descompte_factor = Decimal(1) - (self.descompte_percentatge / Decimal(100))
+        self.subtotal = quantitat_dec * self.preu_unitari * descompte_factor
+        super().save(*args, **kwargs)
         self.albara.actualitzar_totals()
 
     def __str__(self):
